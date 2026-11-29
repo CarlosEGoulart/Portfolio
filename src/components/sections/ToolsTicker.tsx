@@ -39,12 +39,28 @@ const tools = [
 
 function ToolSvg({ svgContent }: { svgContent: string }) {
   return (
-    <span
-      dangerouslySetInnerHTML={{
-        __html: svgContent,
+    <div
+      style={{
+        width: '20px',
+        height: '20px',
+        overflow: 'hidden',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
       }}
-      style={{ width: '20px', height: '20px', display: 'inline-block' }}
-    />
+    >
+      <span
+        dangerouslySetInnerHTML={{
+          __html: svgContent,
+        }}
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'block',
+          overflow: 'visible',
+        }}
+      />
+    </div>
   )
 }
 
@@ -149,6 +165,14 @@ export function ToolsTicker() {
           }
           .line-2.group:hover .ticker-container-reverse {
             animation-play-state: paused;
+          }
+
+          /* Forçar SVGs injetados a ocupar 100% do contêiner */
+          .ticker-container svg,
+          .ticker-container-reverse svg {
+            width: 100% !important;
+            height: 100% !important;
+            display: block !important;
           }
         `}</style>
       </div>
