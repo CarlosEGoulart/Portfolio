@@ -23,14 +23,14 @@ export function About() {
 
             <div className="space-y-4">
               <p className="text-textSecondary leading-relaxed">
-                Estudante de Sistemas para Internet na <strong>UTFPR</strong> e estagiário na
-                <strong>Millpar</strong>, com grande interesse em desenvolvimento Backend.
+                Estudante de Sistemas para Internet na <strong> UTFPR</strong> e estagiário na
+                <strong> Millpar</strong>, com grande interesse em desenvolvimento Backend.
               </p>
               <p className="text-textSecondary leading-relaxed">
-                Atualmente focado em construção de projetos utilizando <strong>Laravel</strong>,
-                desenvolvimento mobile com <strong>React Native</strong>, banco de dados
-                <strong>PostgreSQL</strong> e aprimorando resolução de problemas com
-                <strong>TypeScript</strong>.
+                Atualmente focado em construção de projetos utilizando <strong> Laravel</strong>,
+                desenvolvimento mobile com <strong> React Native</strong>, banco de dados
+                <strong> PostgreSQL</strong> e aprimorando resolução de problemas com
+                <strong> TypeScript</strong>.
               </p>
               <p className="text-textSecondary leading-relaxed">
                 Acredito em código limpo, documentação sólida e práticas de engenharia de
@@ -70,7 +70,7 @@ export function About() {
                 <img
                   src={carlosImg}
                   alt="Carlos Goulart"
-                  className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500"
+                  className="w-full h-full object-cover hover:grayscale transition-all duration-500"
                 />
               </div>
             </div>
