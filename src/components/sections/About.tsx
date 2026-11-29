@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { useIntersectionObserver } from '../../hooks/useIntersectionObserver'
+import carlosImg from '../../assets/carlos.png'
 
 export function About() {
   const { ref, isVisible } = useIntersectionObserver({ threshold: 0.1 })
@@ -67,7 +68,7 @@ export function About() {
               <div className="absolute inset-0 bg-blue-600/20 rounded-full blur-3xl animate-pulse" />
               <div className="relative w-full h-full rounded-full border border-zinc-800 bg-gradient-to-br from-zinc-900 to-zinc-950 overflow-hidden shadow-2xl">
                 <img
-                  src="/assets/carlos.png"
+                  src={carlosImg}
                   alt="Carlos Goulart"
                   className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500"
                 />

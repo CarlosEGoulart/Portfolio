@@ -5,32 +5,27 @@ import { Card } from '../components/ui/Card'
 import { Badge } from '../components/ui/Badge'
 import { SectionTitle } from '../components/ui/SectionTitle'
 import { projects } from '../constants/projects'
-import { Navbar } from '../components/layout/Navbar'
-import { Footer } from '../components/layout/Footer'
 import { Github } from 'lucide-react'
 
 export function Project() {
   const { id } = useParams<{ id: string }>()
-  const project = projects.find((p) => p.id === id)
+  const project = projects.find((p: { id: string }) => p.id === id)
 
   if (!project) {
     return (
       <div className="bg-zinc-950 min-h-screen flex flex-col">
-        <Navbar />
         <div className="max-w-3xl mx-auto px-6 py-24 text-center">
           <SectionTitle title="Projeto não encontrado" subtitle="Este projeto não existe no portfolio." />
           <Link to="/" className="text-blue-400 hover:text-blue-300">
             Voltar ao início
           </Link>
         </div>
-        <Footer />
       </div>
     )
   }
 
   return (
     <div className="bg-zinc-950 min-h-screen flex flex-col">
-      <Navbar />
       <div className="max-w-5xl mx-auto px-6 py-20">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -118,7 +113,7 @@ export function Project() {
               <Card className="p-8">
                 <SectionTitle title="Stack Tecnológica" subtitle="" />
                 <div className="flex flex-wrap gap-3">
-                  {project.stack.map((tech) => (
+                  {project.stack.map((tech: string) => (
                     <Badge key={tech} variant="secondary">
                       {tech}
                     </Badge>
@@ -144,7 +139,6 @@ export function Project() {
           </div>
         </motion.div>
       </div>
-      <Footer />
     </div>
   )
 }

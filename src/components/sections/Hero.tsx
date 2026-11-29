@@ -27,9 +27,7 @@ export function Hero() {
         </motion.div>
 
         <h1 className="text-5xl md:text-7xl font-bold text-text tracking-tight leading-tight">
-          Construo<span className="text-blue-600"> soluções</span>
-          <br />
-          com <span className="text-blue-600">propósito</span>.
+          Carlos<span className="text-blue-600"> Goulart</span>
         </h1>
 
         <p className="text-lg md:text-xl text-textSecondary max-w-2xl mx-auto leading-relaxed">

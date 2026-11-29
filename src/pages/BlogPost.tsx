@@ -4,8 +4,6 @@ import { motion } from 'framer-motion'
 import { Link } from '../components/ui/Link'
 import { Card } from '../components/ui/Card'
 import { SectionTitle } from '../components/ui/SectionTitle'
-import { Navbar } from '../components/layout/Navbar'
-import { Footer } from '../components/layout/Footer'
 import { formatDate } from '../lib/utils'
 
 interface Post {
@@ -56,14 +54,12 @@ export function BlogPost() {
   if (loading) {
     return (
       <div className="bg-zinc-950 min-h-screen flex flex-col">
-        <Navbar />
         <div className="max-w-3xl mx-auto px-6 py-24 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin h-12 w-12 border-4 border-blue-600/30 border-t-blue-600 rounded-full mx-auto mb-4" />
             <p className="text-zinc-400">Carregando artigo...</p>
           </div>
         </div>
-        <Footer />
       </div>
     )
   }
@@ -71,21 +67,18 @@ export function BlogPost() {
   if (error || !post) {
     return (
       <div className="bg-zinc-950 min-h-screen flex flex-col">
-        <Navbar />
         <div className="max-w-3xl mx-auto px-6 py-24 text-center">
           <SectionTitle title="Artigo não encontrado" subtitle={error || 'Este post não existe ou não está publicado.'} />
           <Link to="/blog" className="text-blue-400 hover:text-blue-300">
             Voltar ao blog
           </Link>
         </div>
-        <Footer />
       </div>
     )
   }
 
   return (
     <div className="bg-zinc-950 min-h-screen flex flex-col">
-      <Navbar />
       <div className="max-w-3xl mx-auto px-6 py-20">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -126,7 +119,6 @@ export function BlogPost() {
           </div>
         </motion.div>
       </div>
-      <Footer />
     </div>
   )
 }

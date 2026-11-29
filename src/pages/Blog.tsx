@@ -2,8 +2,6 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from '../components/ui/Link'
 import { SectionTitle } from '../components/ui/SectionTitle'
-import { Navbar } from '../components/layout/Navbar'
-import { Footer } from '../components/layout/Footer'
 import { formatDate } from '../lib/utils'
 
 interface Post {
@@ -48,14 +46,12 @@ export function Blog() {
   if (loading) {
     return (
       <div className="bg-zinc-950 min-h-screen flex flex-col">
-        <Navbar />
         <div className="max-w-3xl mx-auto px-6 py-24 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin h-12 w-12 border-4 border-blue-600/30 border-t-blue-600 rounded-full mx-auto mb-4" />
             <p className="text-zinc-400">Carregando posts...</p>
           </div>
         </div>
-        <Footer />
       </div>
     )
   }
@@ -63,21 +59,18 @@ export function Blog() {
   if (error) {
     return (
       <div className="bg-zinc-950 min-h-screen flex flex-col">
-        <Navbar />
         <div className="max-w-3xl mx-auto px-6 py-24 text-center">
           <SectionTitle title="Erro ao carregar blog" subtitle={error} />
           <Link to="/" className="text-blue-400 hover:text-blue-300">
             Voltar ao início
           </Link>
         </div>
-        <Footer />
       </div>
     )
   }
 
   return (
     <div className="bg-zinc-950 min-h-screen flex flex-col">
-      <Navbar />
       <div className="max-w-4xl mx-auto px-6 py-20">
         <div className="mb-12">
           <SectionTitle title="Blog" subtitle="Artigos, aprendizados e reflexões sobre desenvolvimento de software." />
@@ -123,7 +116,6 @@ export function Blog() {
           </div>
         )}
       </div>
-      <Footer />
     </div>
   )
 }
