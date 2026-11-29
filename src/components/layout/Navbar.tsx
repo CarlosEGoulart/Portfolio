@@ -39,7 +39,7 @@ export function Navbar() {
           onClick={() => setIsOpen(false)}
         >
           <div className="w-2 h-2 bg-blue-600 rounded-full" />
-          <span className="text-xl font-bold tracking-tight text-text">Carlos<span className="text-blue-600">Goulart</span></span>
+          <span className="text-xl font-bold tracking-tight text-text">Carlos<span className="text-blue-600"> Goulart</span></span>
         </Link>
 
         <div className="hidden md:flex items-center gap-8">

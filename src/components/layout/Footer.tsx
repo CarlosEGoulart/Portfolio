@@ -7,7 +7,7 @@ export function Footer() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-8">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 bg-blue-600 rounded-full" />
-            <span className="text-lg font-bold tracking-tight text-text">Carlos<span className="text-blue-600">Goulart</span></span>
+            <span className="text-lg font-bold tracking-tight text-text">Carlos<span className="text-blue-600"> Goulart</span></span>
           </div>
           <p className="text-textMuted text-sm">
             Desenvolvedor Backend · Estudante de Sistemas para Internet · UTFPR
