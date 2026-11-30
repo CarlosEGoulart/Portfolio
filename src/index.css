@@ -30,4 +30,14 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
   }
+
+  .cursor-pointer {
+    cursor: pointer;
+  }
+}
+
+@layer base {
+  a, button, [role="button"], [onclick], label, summary {
+    cursor: pointer;
+  }
 }
