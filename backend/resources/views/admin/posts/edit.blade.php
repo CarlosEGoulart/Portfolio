@@ -85,7 +85,7 @@
                 id="published"
                 name="published"
                 type="checkbox"
-                class="w-5 h-5 blue-600 rounded bg-zinc-900 border-zinc-700 focus:ring-blue-500"
+                class="w-5 h-5 rounded bg-zinc-900 border-zinc-700 focus:ring-blue-500"
                 {{ old('published', $post->published) ? 'checked' : '' }}
             />
             <label for="published" class="text-sm text-zinc-300">

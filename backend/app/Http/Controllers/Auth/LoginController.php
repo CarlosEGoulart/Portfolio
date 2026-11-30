@@ -21,7 +21,6 @@ class LoginController extends Controller
             'password' => 'required|string',
         ]);
 
-        // Admin credentials from environment
         $adminEmail = env('ADMIN_EMAIL', 'admin@carlosgoulart.stream');
         $adminPassword = env('ADMIN_PASSWORD', 'password');
 
