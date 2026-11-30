@@ -46,6 +46,7 @@ export function Link({ to, children, replace, state, className, ...props }: Link
 
   return (
     <a
+      href={to}
       onClick={(e) => {
         e.preventDefault()
         navigate(to, { replace, state })
