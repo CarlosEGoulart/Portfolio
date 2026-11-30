@@ -4,21 +4,20 @@ import { ToolsTicker } from '../components/sections/ToolsTicker'
 import { Projects } from '../components/sections/Projects'
 import { Contact } from '../components/sections/Contact'
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
 
 export function Home() {
-  const location = useLocation()
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const scrollTo = (location.state as { scrollTo?: string })?.scrollTo
+    const scrollTo = sessionStorage.getItem('scrollTo')
     if (scrollTo) {
+      sessionStorage.removeItem('scrollTo')
       const element = document.querySelector(`#${scrollTo}`)
       if (element) {
         element.scrollIntoView({ behavior: 'smooth' })
       }
     }
-  }, [location])
+  }, [])
 
   return (
     <div

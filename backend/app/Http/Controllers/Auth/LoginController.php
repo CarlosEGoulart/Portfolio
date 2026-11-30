@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
@@ -22,16 +21,17 @@ class LoginController extends Controller
             'password' => 'required|string',
         ]);
 
-        $user = User::where('email', $validated['email'])->first();
+        $adminEmail = env('ADMIN_EMAIL', 'admin@carlosgoulart.stream');
+        $adminPassword = env('ADMIN_PASSWORD', 'password');
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
+        if (!Hash::check($validated['password'], $adminPassword) || $validated['email'] !== $adminEmail) {
             return back()->withErrors([
                 'email' => 'Credenciais inválidas.',
             ])->onlyInput('email');
         }
 
         Session::put('admin_authenticated', true);
-        Session::put('admin_email', $user->email);
+        Session::put('admin_email', $validated['email']);
 
         return redirect()->route('admin.posts.index')
             ->with('success', 'Bem-vindo, administrador.');

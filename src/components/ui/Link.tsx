@@ -29,7 +29,7 @@ export function Link({ to, children, replace, state, className, ...props }: Link
   if (isAnchor) {
     return (
       <a
-        href={to}
+        href={location.pathname === '/' ? to : '/'}
         onClick={(e) => {
           e.preventDefault()
           const anchor = to.slice(1)
@@ -42,7 +42,8 @@ export function Link({ to, children, replace, state, className, ...props }: Link
             }
           } else {
             // Estamos em outra página, navegar para Home com estado de scroll
-            navigate('/', { replace, state: { scrollTo: anchor } })
+            sessionStorage.setItem('scrollTo', anchor)
+            navigate('/', { replace })
           }
         }}
         className={className}
