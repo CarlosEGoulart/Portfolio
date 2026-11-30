@@ -49,9 +49,9 @@ export function Project() {
               </p>
 
               <div className="space-y-3">
-                <div className="flex items-start gap-4">
-                  <span className="w-5 h-5 rounded-full bg-zinc-800 flex-shrink-0 mt-0.5">
-                    <span className="text-[10px] text-zinc-400 leading-none flex items-center justify-center">
+                <div className="flex items-center gap-4">
+                  <span className="w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-[10px] text-zinc-400 leading-none">
                       {project.language.charAt(0)}
                     </span>
                   </span>
@@ -61,9 +61,9 @@ export function Project() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4">
-                  <span className="w-5 h-5 rounded-full bg-zinc-800 flex-shrink-0 mt-0.5">
-                    <span className="text-[10px] text-zinc-400 leading-none flex items-center justify-center">
+                <div className="flex items-center gap-4">
+                  <span className="w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-[10px] text-zinc-400 leading-none">
                       ★
                     </span>
                   </span>
@@ -73,9 +73,9 @@ export function Project() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4">
-                  <span className="w-5 h-5 rounded-full bg-zinc-800 flex-shrink-0 mt-0.5">
-                    <span className="text-[10px] text-zinc-400 leading-none flex items-center justify-center">
+                <div className="flex items-center gap-4">
+                  <span className="w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-[10px] text-zinc-400 leading-none">
                       ⬤
                     </span>
                   </span>
