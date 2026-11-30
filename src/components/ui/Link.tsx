@@ -27,6 +27,15 @@ export function Link({ to, children, replace, state, className, ...props }: Link
   return (
     <a
       onClick={(e) => {
+        if (to.startsWith('#')) {
+          // Âncora na mesma página - rolar suavemente
+          const element = document.querySelector(to)
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth' })
+          }
+          e.preventDefault()
+          return
+        }
         e.preventDefault()
         navigate(to, { replace, state })
       }}
