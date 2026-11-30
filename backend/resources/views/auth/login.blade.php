@@ -75,7 +75,7 @@
         </form>
 
         <p class="mt-8 text-center text-zinc-500 text-sm">
-            <a href="{{ url('/) }}" class="text-blue-400 hover:text-blue-300">Voltar ao portfolio</a>
+            <a href="/" class="text-blue-400 hover:text-blue-300">Voltar ao portfolio</a>
         </p>
     </div>
 
