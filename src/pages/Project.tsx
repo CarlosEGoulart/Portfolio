@@ -110,9 +110,9 @@ export function Project() {
             </div>
 
             <div className="space-y-6">
-              <Card className="p-8">
+              <Card className="p-8 w-full">
                 <SectionTitle title="Stack Tecnológica" subtitle="" />
-                <div className="flex flex-wrap gap-3 justify-center w-full">
+                <div className="flex flex-wrap gap-3 justify-center">
                   {project.stack.map((tech: string) => (
                     <Badge key={tech} variant="secondary">
                       {tech}
