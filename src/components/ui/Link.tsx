@@ -9,6 +9,7 @@ interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
 export function Link({ to, children, replace, state, className, ...props }: LinkProps) {
   const navigate = useNavigate()
   const isExternal = to.startsWith('http') || to.startsWith('mailto:') || to.startsWith('tel:')
+  const isAnchor = to.startsWith('#')
 
   if (isExternal) {
     return (
@@ -24,18 +25,28 @@ export function Link({ to, children, replace, state, className, ...props }: Link
     )
   }
 
-  return (
-    <a
-      onClick={(e) => {
-        if (to.startsWith('#')) {
-          // Âncora na mesma página - rolar suavemente
+  if (isAnchor) {
+    return (
+      <a
+        href={to}
+        onClick={(e) => {
+          e.preventDefault()
           const element = document.querySelector(to)
           if (element) {
             element.scrollIntoView({ behavior: 'smooth' })
           }
-          e.preventDefault()
-          return
-        }
+        }}
+        className={className}
+        {...props}
+      >
+        {children}
+      </a>
+    )
+  }
+
+  return (
+    <a
+      onClick={(e) => {
         e.preventDefault()
         navigate(to, { replace, state })
       }}

@@ -19,7 +19,7 @@ export function Navbar() {
   }, [])
 
   const isActive = (href: string) => {
-    if (href.startsWith('#')) return location.hash === href
+    if (href.startsWith('#')) return location.hash === href || location.hash === ''
     return location.pathname === href
   }
 
