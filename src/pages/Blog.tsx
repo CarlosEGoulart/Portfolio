@@ -60,8 +60,15 @@ export function Blog() {
     return (
       <div className="bg-zinc-950 min-h-screen flex flex-col">
         <div className="max-w-3xl mx-auto px-6 py-24 text-center">
-          <SectionTitle title="Erro ao carregar blog" subtitle={error} />
-          <Link to="/" className="text-blue-400 hover:text-blue-300">
+          <SectionTitle
+            title="Blog indisponível"
+            subtitle={
+              error.includes('Failed to fetch')
+                ? 'O backend do blog (Laravel) não está rodando localmente. Acesse o domínio em produção ou inicie o Laravel com `php artisan serve`.'
+                : error
+            }
+          />
+          <Link to="/" className="text-blue-400 hover:text-blue-300 mt-4 inline-block">
             Voltar ao início
           </Link>
         </div>
