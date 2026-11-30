@@ -41,9 +41,8 @@ export function Link({ to, children, replace, state, className, ...props }: Link
               element.scrollIntoView({ behavior: 'smooth' })
             }
           } else {
-            // Estamos em outra página, navegar para Home com parâmetro de scroll
-            sessionStorage.setItem('scrollTo', anchor)
-            navigate('/', { replace })
+            // Estamos em outra página, navegar para Home com estado de scroll
+            navigate('/', { replace, state: { scrollTo: anchor } })
           }
         }}
         className={className}
