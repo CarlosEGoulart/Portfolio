@@ -1,13 +1,34 @@
-import Header from '../components/Header/index'
-import Main from '../components/Main'
-import AboutMe from '../components/AboutMe.tsx'
+import { Hero } from '../components/sections/Hero'
+import { About } from '../components/sections/About'
+import { ToolsTicker } from '../components/sections/ToolsTicker'
+import { Projects } from '../components/sections/Projects'
+import { Contact } from '../components/sections/Contact'
+import { useEffect, useRef } from 'react'
 
-export const Home = () => {
-    return (
-        <div className='text-white bg-zinc-900 flex flex-col w-full min-h-screen overflow-x-hidden'>
-            <Header />
-            <div id="home" className="min-h-screen w-full"><Main /></div>
-            <div id="about-me" className="min-h-screen w-full"><AboutMe /></div>
-        </div>
-    );
-};
+export function Home() {
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const scrollTo = sessionStorage.getItem('scrollTo')
+    if (scrollTo) {
+      sessionStorage.removeItem('scrollTo')
+      const element = document.querySelector(`#${scrollTo}`)
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' })
+      }
+    }
+  }, [])
+
+  return (
+    <div
+      ref={containerRef}
+      className="bg-zinc-950 text-text min-h-screen selection:bg-blue-600/30 selection:text-white"
+    >
+      <Hero />
+      <About />
+      <ToolsTicker />
+      <Projects />
+      <Contact />
+    </div>
+  )
+}
