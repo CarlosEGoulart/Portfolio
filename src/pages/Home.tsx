@@ -4,20 +4,29 @@ import { ToolsTicker } from '../components/sections/ToolsTicker'
 import { Projects } from '../components/sections/Projects'
 import { Contact } from '../components/sections/Contact'
 import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 
 export function Home() {
   const containerRef = useRef<HTMLDivElement>(null)
+  const location = useLocation()
 
+  // Rola até a seção alvo quando o hash muda (ex: /#projects)
   useEffect(() => {
-    const scrollTo = sessionStorage.getItem('scrollTo')
-    if (scrollTo) {
-      sessionStorage.removeItem('scrollTo')
-      const element = document.querySelector(`#${scrollTo}`)
+    if (!location.hash) return
+
+    const anchor = decodeURIComponent(location.hash.slice(1))
+    if (!anchor) return
+
+    // Pequeno atraso para garantir que a seção esteja montada no DOM
+    const timer = setTimeout(() => {
+      const element = document.getElementById(anchor)
       if (element) {
         element.scrollIntoView({ behavior: 'smooth' })
       }
-    }
-  }, [])
+    }, 50)
+
+    return () => clearTimeout(timer)
+  }, [location.hash])
 
   return (
     <div

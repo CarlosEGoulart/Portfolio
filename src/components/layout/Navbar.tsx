@@ -19,7 +19,11 @@ export function Navbar() {
   }, [])
 
   const isActive = (href: string) => {
-    if (href.startsWith('#')) return location.hash === href || location.hash === ''
+    const hashIndex = href.indexOf('#')
+    if (hashIndex !== -1) {
+      const anchor = href.slice(hashIndex)
+      return location.pathname === '/' && (location.hash === anchor || location.hash === '')
+    }
     return location.pathname === href
   }
 
