@@ -39,6 +39,16 @@ export function Footer() {
           >
             <Instagram size={24} />
           </a>
+          <a
+            href={import.meta.env.DEV
+              ? `${import.meta.env.VITE_API_TARGET || 'http://localhost:8082'}/admin/login`
+              : '/admin/login'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors underline underline-offset-4"
+          >
+            Painel
+          </a>
         </div>
 
         <p className="mt-8 text-center text-textMuted text-sm">
