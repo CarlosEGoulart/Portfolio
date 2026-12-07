@@ -35,7 +35,7 @@ class PostController extends Controller
 
         $data = [
             'title' => $validated['title'],
-            'slug' => Str::slug($validated['title']),
+            'slug' => $this->generateUniqueSlug($validated['title']),
             'excerpt' => $validated['excerpt'] ?? '',
             'content' => $validated['content'],
             'published' => $request->boolean('published', false),
@@ -76,7 +76,7 @@ class PostController extends Controller
 
         $data = [
             'title' => $validated['title'],
-            'slug' => Str::slug($validated['title']),
+            'slug' => $this->generateUniqueSlug($validated['title'], $post),
             'excerpt' => $validated['excerpt'] ?? '',
             'content' => $validated['content'],
             'published' => $request->boolean('published', false),
@@ -114,5 +114,35 @@ class PostController extends Controller
 
         return redirect()->route('admin.posts.index')
             ->with('success', 'Post excluído com sucesso.');
+    }
+
+    /**
+     * Gera um slug único, adicionando sufixo numérico se já existir.
+     *
+     * @param  string  $title
+     * @param  \App\Models\Post|null  $exclude
+     * @return string
+     */
+    private function generateUniqueSlug(string $title, ?Post $exclude = null): string
+    {
+        $base = Str::slug($title);
+        $slug = $base;
+        $count = 1;
+
+        while (true) {
+            $query = Post::withoutGlobalScopes()->where('slug', $slug);
+
+            if ($exclude) {
+                $query->where('id', '!=', $exclude->id);
+            }
+
+            if (!$query->exists()) {
+                break;
+            }
+
+            $slug = $base . '-' . ++$count;
+        }
+
+        return $slug;
     }
 }
