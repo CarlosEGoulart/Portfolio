@@ -81,10 +81,12 @@
         </div>
 
         <div class="flex items-center gap-3">
+            <input type="hidden" name="published" value="0" />
             <input
                 id="published"
                 name="published"
                 type="checkbox"
+                value="1"
                 class="w-5 h-5 rounded bg-zinc-900 border-zinc-700 focus:ring-blue-500"
                 {{ old('published', $post->published) ? 'checked' : '' }}
             />
