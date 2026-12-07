@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
@@ -22,7 +23,18 @@ class PostController extends Controller
             ]);
 
         return response()->json([
-            'data' => $posts,
+            'data' => $posts->map(function (Post $post) {
+                return [
+                    'id' => $post->id,
+                    'title' => $post->title,
+                    'slug' => $post->slug,
+                    'excerpt' => $post->excerpt,
+                    'cover_image' => $post->cover_image
+                        ? Storage::url($post->cover_image)
+                        : null,
+                    'published_at' => $post->published_at?->toIso8601String(),
+                ];
+            }),
         ]);
     }
 
@@ -37,7 +49,17 @@ class PostController extends Controller
         }
 
         return response()->json([
-            'data' => $post,
+            'data' => [
+                'id' => $post->id,
+                'title' => $post->title,
+                'slug' => $post->slug,
+                'excerpt' => $post->excerpt,
+                'content' => $post->content,
+                'cover_image' => $post->cover_image
+                    ? Storage::url($post->cover_image)
+                    : null,
+                'published_at' => $post->published_at?->toIso8601String(),
+            ],
         ]);
     }
 }
