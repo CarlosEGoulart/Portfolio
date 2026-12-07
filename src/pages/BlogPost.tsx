@@ -1,6 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ComponentPropsWithoutRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import Markdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import rehypeHighlight from 'rehype-highlight'
+import { highlightLanguages, highlightSubset } from '../lib/highlight'
 import { Link } from '../components/ui/Link'
 import { Card } from '../components/ui/Card'
 import { SectionTitle } from '../components/ui/SectionTitle'
@@ -14,6 +18,19 @@ interface Post {
   content: string
   cover_image: string | null
   published_at: string
+}
+
+/** Abre links externos em nova aba com atributos seguros */
+function ExternalLink({ href, children, ...props }: ComponentPropsWithoutRef<'a'>) {
+  const isExternal = href?.startsWith('http')
+  if (!isExternal) {
+    return <a href={href} {...props}>{children}</a>
+  }
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+      {children}
+    </a>
+  )
 }
 
 export function BlogPost() {
@@ -103,13 +120,17 @@ export function BlogPost() {
           )}
 
           <Card>
-            <div className="prose prose-invert prose-lg max-w-none text-textSecondary">
-              {post.content.split('\n\n').map((paragraph, i) => (
-                <p key={i} className="mb-4 leading-relaxed">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
+            <article className="prose prose-invert prose-zinc max-w-none prose-headings:text-text prose-p:text-textSecondary prose-a:text-blue-400 prose-a:hover:text-blue-300 prose-strong:text-text prose-code:text-blue-300 prose-code:before:content-none prose-code:after:content-none prose-pre:bg-zinc-900 prose-pre:border prose-pre:border-zinc-800 prose-table:border-zinc-800 prose-th:text-text prose-td:text-textSecondary prose-hr:border-zinc-800 prose-li:text-textSecondary">
+              <Markdown
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[
+                  [rehypeHighlight, { languages: highlightLanguages, subset: highlightSubset }],
+                ]}
+                components={{ a: ExternalLink }}
+              >
+                {post.content}
+              </Markdown>
+            </article>
           </Card>
 
           <div className="mt-12 flex items-center justify-between">
