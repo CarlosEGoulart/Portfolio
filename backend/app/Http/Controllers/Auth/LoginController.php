@@ -24,7 +24,7 @@ class LoginController extends Controller
         $adminEmail = env('ADMIN_EMAIL', 'admin@carlosgoulart.stream');
         $adminPassword = env('ADMIN_PASSWORD', 'password');
 
-        if (!Hash::check($validated['password'], $adminPassword) || $validated['email'] !== $adminEmail) {
+        if ($validated['password'] !== $adminPassword || $validated['email'] !== $adminEmail) {
             return back()->withErrors([
                 'email' => 'Credenciais inválidas.',
             ])->onlyInput('email');
