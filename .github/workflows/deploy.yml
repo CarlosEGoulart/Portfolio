@@ -1,0 +1,48 @@
+name: Deploy
+
+# Só faz deploy depois que o CI passou no main (workflow_run) ou quando
+# disparado manualmente.
+on:
+  workflow_run:
+    workflows: [ CI ]
+    types: [ completed ]
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um deploy por vez: disparos concorrentes entram na fila, nunca rodando
+# dois deploys ao mesmo tempo na VPS.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Deploy na VPS
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          DOMAIN: ${{ vars.DOMAIN }}
+          APP_PORT: ${{ vars.APP_PORT }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          port: ${{ secrets.VPS_PORT }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_HOST_KEY }}
+          command_timeout: 45m
+          envs: DEPLOY_PATH,DOMAIN,APP_PORT
+          # A chave portfolio-ci é uma chave de comando forçado: o corpo
+          # abaixo NÃO é executado como shell na VPS. O forced command
+          # (/usr/local/bin/portfolio-deploy) lê SSH_ORIGINAL_COMMAND,
+          # aplica as linhas export acima (allowlist) e roda sempre
+          # deploy/deploy.sh. "deploy" é só o token de despacho.
+          script: |
+            deploy
