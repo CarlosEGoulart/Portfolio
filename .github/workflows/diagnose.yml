@@ -14,6 +14,28 @@ jobs:
     timeout-minutes: 10
 
     steps:
+      # Precheck: mostra a fingerprint que este runner realmente vê para o
+      # host configurado. A fingerprint é informação pública (é o que se
+      # compara com o secret VPS_HOST_KEY) e identifica se o destino do
+      # secret bate com a VPS esperada.
+      - name: Conferir fingerprint do host
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          PORT: ${{ secrets.VPS_PORT }}
+          EXPECTED: ${{ secrets.VPS_HOST_KEY }}
+        run: |
+          set -euo pipefail
+          echo "destino: ${HOST}:${PORT}"
+          echo "resolução: $(getent hosts "$HOST" || echo 'não resolve')"
+          FP="$(ssh-keyscan -T 10 -p "$PORT" -t ed25519 "$HOST" 2>/dev/null | ssh-keygen -lf - | awk '{print $2}')"
+          echo "fingerprint ed25519 vista daqui: ${FP:-<falha ao obter>}"
+          echo "valor em VPS_HOST_KEY:         ${EXPECTED:-<vazio>}"
+          if [ "$FP" = "$EXPECTED" ]; then
+            echo "✓ confere com o secret"
+          else
+            echo "✗ diverge do secret"
+          fi
+
       - name: Coletar diagnóstico
         uses: appleboy/ssh-action@v1.2.0
         env:
