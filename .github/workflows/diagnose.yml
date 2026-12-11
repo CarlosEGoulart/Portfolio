@@ -14,10 +14,12 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      # Precheck: mostra a fingerprint que este runner realmente vê para o
-      # host configurado. A fingerprint é informação pública (é o que se
-      # compara com o secret VPS_HOST_KEY) e identifica se o destino do
-      # secret bate com a VPS esperada.
+      # Precheck: lista as fingerprints de host que este runner vê para o
+      # host configurado e marca qual confere com o secret VPS_HOST_KEY.
+      # As fingerprints são informação pública (não é segredo). Detalhe
+      # importante: o easyssh (drone-ssh) negocia a chave ECDSA do sshd,
+      # então o secret precisa conter a fingerprint ECDSA — não a ed25519
+      # que o `ssh` CLI do runner escolheria por padrão.
       - name: Conferir fingerprint do host
         env:
           HOST: ${{ secrets.VPS_HOST }}
@@ -26,15 +28,19 @@ jobs:
         run: |
           set -euo pipefail
           echo "destino: ${HOST}:${PORT}"
-          echo "resolução: $(getent hosts "$HOST" || echo 'não resolve')"
-          FP="$(ssh-keyscan -T 10 -p "$PORT" -t ed25519 "$HOST" 2>/dev/null | ssh-keygen -lf - | awk '{print $2}')"
-          echo "fingerprint ed25519 vista daqui: ${FP:-<falha ao obter>}"
-          echo "valor em VPS_HOST_KEY:         ${EXPECTED:-<vazio>}"
-          if [ "$FP" = "$EXPECTED" ]; then
-            echo "✓ confere com o secret"
-          else
-            echo "✗ diverge do secret"
-          fi
+          echo "resolução: $(getent hosts "$HOST" || echo 'não resolve (comum para IP sem PTR)')"
+          echo "--- fingerprints que o host oferece ---"
+          FOUND=0
+          while read -r _ fp _ name; do
+            FOUND=1
+            if [ "$fp" = "${EXPECTED:-}" ]; then
+              echo "  $fp  ($name)  <-- confere com o secret"
+            else
+              echo "  $fp  ($name)"
+            fi
+          done < <(ssh-keyscan -T 10 -p "$PORT" -t ed25519,rsa,ecdsa "$HOST" 2>/dev/null | ssh-keygen -lf - || true)
+          [ "$FOUND" = 1 ] || echo "  <nenhuma chave obtida via ssh-keyscan>"
+          echo "valor esperado (VPS_HOST_KEY): ${EXPECTED:-<vazio>}"
 
       - name: Coletar diagnóstico
         uses: appleboy/ssh-action@v1.2.0
