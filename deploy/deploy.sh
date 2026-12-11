@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Deploy do Portfolio — executado na VPS pelo GitHub Actions (via SSH)
-# ou manualmente. Idempotente; falha em qualquer gate.
+# Deploy do Portfolio — executado na VPS pelo GitHub Actions (forced
+# command da chave portfolio-ci) ou manualmente. Idempotente; falha em
+# qualquer gate.
 set -euo pipefail
 
 DEPLOY_PATH="${DEPLOY_PATH:-/var/www/html/Portfolio}"
@@ -22,6 +23,11 @@ fi
 # ------------------------------------------------------------------- atualizar
 log "git pull --ff-only origin main"
 git pull --ff-only origin main
+
+# ----------------------------------------------------------------- frontend
+# dist/ é gitignored (não vai para o git): o SPA é buildado na VPS.
+log "Build do frontend (dist/)"
+bash deploy/build-frontend.sh
 
 # -------------------------------------------------------------------- backup
 log "Backup do SQLite"

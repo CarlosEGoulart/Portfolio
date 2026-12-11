@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Provisionamento inicial (idempotente) do Portfolio na VPS.
-# Executado pelo workflow bootstrap.yml via SSH (chave de bootstrap).
+# Executado pelo workflow bootstrap.yml via forced command da chave
+# portfolio-ci (modo "bootstrap" do /usr/local/bin/portfolio-deploy).
 #
 # Env obrigatória: ADMIN_EMAIL, ADMIN_PASSWORD
 # Env opcional:    DEPLOY_PATH, DOMAIN, APP_PORT
@@ -10,8 +11,7 @@ DEPLOY_PATH="${DEPLOY_PATH:-/var/www/html/Portfolio}"
 DOMAIN="${DOMAIN:-carlosgoulart.stream}"
 APP_PORT="${APP_PORT:-8001}"
 REPO="https://github.com/CarlosEGoulart/Portfolio.git"
-VHOST_AVAILABLE="/etc/nginx/sites-available/portfolio"
-GOSKI_VHOST="/etc/nginx/sites-available/carlosgoulart.stream"
+GOSKI_VHOST="/etc/nginx/sites-available/${DOMAIN}"
 
 log()  { echo "==> $*"; }
 die()  { echo "ERRO: $*" >&2; exit 1; }
@@ -94,6 +94,11 @@ ADMIN_PASSWORD=${ADMIN_PASSWORD}
 EOF
 chmod 600 "$ENV_FILE"
 
+# ---------------------------------------------------------------- frontend
+# dist/ é gitignored: o SPA precisa ser buildado na VPS (container Node).
+log "Build do frontend (dist/)"
+bash deploy/build-frontend.sh
+
 # ------------------------------------------------------------------ stack
 log "docker compose build"
 docker compose build app
@@ -116,33 +121,25 @@ docker compose exec -T app php artisan migrate:status >/dev/null \
     || die "migrate:status falhou"
 
 # ----------------------------------------------------- vhost do Nginx host
+# As escritas em /etc/nginx são feitas pelo auxiliar root
+# /usr/local/bin/portfolio-nginx (NOPASSWD restrito no sudoers).
+NGINX_HELPER="/usr/local/bin/portfolio-nginx"
+[ -x "$NGINX_HELPER" ] \
+    || die "auxiliar ausente: $NGINX_HELPER (sudo install -m 755 deploy/nginx/portfolio-nginx.sh $NGINX_HELPER)"
+
 log "Configurando Nginx do host"
 [ -f "$GOSKI_VHOST" ] || die "vhost do GOSKI não encontrado: $GOSKI_VHOST"
 
-if [ ! -f "$VHOST_AVAILABLE" ]; then
-    # Backup do vhost atual do GOSKI antes de qualquer edição
-    cp "$GOSKI_VHOST" "${GOSKI_VHOST}.bak.$(date +%Y%m%d%H%M%S)"
-
-    # 1) GOSKI deixa de responder no apex (mantém goski.${DOMAIN})
-    sed -i \
-        -e "s/server_name ${DOMAIN};/server_name goski.${DOMAIN};/g" \
-        -e "s/if (\$host = ${DOMAIN})/if (\$host = goski.${DOMAIN})/" \
-        "$GOSKI_VHOST"
-
-    # 2) instala o vhost do Portfolio (FastCGI -> 127.0.0.1:9001)
-    cp deploy/nginx/portfolio.conf "$VHOST_AVAILABLE"
-fi
-
 rollback_vhost() {
     echo "!! Rollback do Nginx..." >&2
-    rm -f "$VHOST_AVAILABLE"
-    local latest_bak
-    latest_bak="$(ls -1t "${GOSKI_VHOST}".bak.* 2>/dev/null | head -1 || true)"
-    if [ -n "$latest_bak" ]; then
-        cp "$latest_bak" "$GOSKI_VHOST"
-    fi
+    sudo -n "$NGINX_HELPER" rollback || true
     sudo -n nginx -t && sudo -n systemctl reload nginx || true
 }
+
+if ! sudo -n "$NGINX_HELPER" setup deploy/nginx/portfolio.conf "$DOMAIN"; then
+    rollback_vhost
+    die "instalação do vhost falhou"
+fi
 
 if ! sudo -n nginx -t; then
     rollback_vhost

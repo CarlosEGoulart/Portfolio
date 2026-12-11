@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Auxiliar de provisionamento do Nginx — executado como root via
+#   sudo -n /usr/local/bin/portfolio-nginx <ação> [args]
+#
+# Por que existe: o usuário `carlos` tem sudo com senha, então o
+# provisionamento (que precisa escrever em /etc/nginx) roda por este
+# binário com NOPASSWD restrito no /etc/sudoers.d/portfolio-nginx.
+#
+# Instalação (uma vez, manual — ver runbook):
+#   sudo install -m 755 deploy/nginx/portfolio-nginx.sh /usr/local/bin/portfolio-nginx
+#
+# Ações: setup <conf> [domínio] | rollback | test | reload
+set -euo pipefail
+
+AVAILABLE="/etc/nginx/sites-available"
+GOSKI_VHOST="${AVAILABLE}/carlosgoulart.stream"
+PORTFOLIO_VHOST="${AVAILABLE}/portfolio"
+DOMAIN_DEFAULT="carlosgoulart.stream"
+
+usage() {
+    echo "uso: portfolio-nginx setup <arquivo.conf> [domínio] | rollback | test | reload" >&2
+    exit 2
+}
+
+[ "$(id -u)" = "0" ] || { echo "portfolio-nginx: precisa de root" >&2; exit 1; }
+
+case "${1:-}" in
+    setup)
+        SRC="${2:-}"
+        DOMAIN="${3:-$DOMAIN_DEFAULT}"
+        GOSKI_VHOST="${AVAILABLE}/${DOMAIN}"
+        PORTFOLIO_VHOST="${AVAILABLE}/portfolio"
+        [ -n "$SRC" ] && [ -f "$SRC" ] || { echo "portfolio-nginx: conf de origem ausente: ${SRC:-<vazio>}" >&2; exit 1; }
+        [ -f "$GOSKI_VHOST" ] || { echo "portfolio-nginx: vhost do GOSKI ausente: $GOSKI_VHOST" >&2; exit 1; }
+
+        if [ ! -f "$PORTFOLIO_VHOST" ]; then
+            # Backup antes de qualquer edição (usado pelo rollback)
+            BAK="${GOSKI_VHOST}.bak.$(date +%Y%m%d%H%M%S)"
+            cp -a "$GOSKI_VHOST" "$BAK"
+            echo "portfolio-nginx: backup do vhost do GOSKI -> $BAK"
+
+            # O GOSKI deixa de responder no apex; mantém goski.${DOMAIN}
+            sed -i \
+                -e "s/server_name ${DOMAIN};/server_name goski.${DOMAIN};/g" \
+                -e "s/if (\$host = ${DOMAIN})/if (\$host = goski.${DOMAIN})/" \
+                "$GOSKI_VHOST"
+            echo "portfolio-nginx: GOSKI renomeado para goski.${DOMAIN}"
+        fi
+
+        install -m 644 "$SRC" "$PORTFOLIO_VHOST"
+        echo "portfolio-nginx: vhost do Portfolio instalado -> $PORTFOLIO_VHOST"
+        ;;
+
+    rollback)
+        rm -f "$PORTFOLIO_VHOST"
+        LATEST="$(ls -1t "${GOSKI_VHOST}".bak.* 2>/dev/null | head -1 || true)"
+        if [ -n "$LATEST" ]; then
+            cp -a "$LATEST" "$GOSKI_VHOST"
+            echo "portfolio-nginx: GOSKI restaurado de $LATEST"
+        else
+            echo "portfolio-nginx: nenhum backup encontrado para restaurar" >&2
+        fi
+        echo "portfolio-nginx: vhost do Portfolio removido"
+        ;;
+
+    test)
+        nginx -t
+        ;;
+
+    reload)
+        systemctl reload nginx
+        ;;
+
+    *)
+        usage
+        ;;
+esac
