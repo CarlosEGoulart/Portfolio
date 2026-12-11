@@ -64,7 +64,15 @@ case "${1:-}" in
     rollback)
         rm -f "$PORTFOLIO_LINK"
         rm -f "$PORTFOLIO_VHOST"
-        LATEST="$(ls -1t "${GOSKI_VHOST}".bak.* 2>/dev/null | head -1 || true)"
+        # Escolhe o backup pelo timestamp do NOME (YYYYMMDDHHMMSS), não
+        # pelo mtime: `cp -a` preserva o mtime do arquivo original, então
+        # todos os backups têm o mesmo mtime e `ls -t` pode devolver o
+        # arquivo errado.
+        LATEST=""
+        for f in "${GOSKI_VHOST}".bak.*; do
+            [ -e "$f" ] || continue
+            LATEST="$f"
+        done
         if [ -n "$LATEST" ]; then
             cp -a "$LATEST" "$GOSKI_VHOST"
             echo "portfolio-nginx: GOSKI restaurado de $LATEST"
