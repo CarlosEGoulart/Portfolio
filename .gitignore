@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 
 .env
+
+# Backups do SQLite gerados nos deploys
+/data/
+# Banco de produção (criado dentro do container via bind mount)
+/backend/storage/database.sqlite*

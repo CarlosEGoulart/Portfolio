@@ -1,0 +1,28 @@
+# Contexto de build da imagem do backend (raiz do repositório)
+.git
+.github
+node_modules
+dist
+*.md
+
+# Segredos e artefatos locais — nunca entram na imagem
+backend/.env
+backend/.env.*
+backend/vendor
+backend/storage/logs/*
+backend/database/*.sqlite*
+
+# Configurações de agentes/IDE
+backend/.agents
+backend/.amp
+backend/.claude
+backend/.codex
+backend/.cursor
+backend/.grok
+backend/.idea
+backend/.nova
+backend/.pi
+backend/.phpunit.cache
+backend/.vscode
+backend/.zed
+backend/.mcp.json
