@@ -1,0 +1,28 @@
+name: portfolio
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: portfolio-app:latest
+    restart: unless-stopped
+    ports:
+      # PHP-FPM exposto só para o Nginx do host (FastCGI)
+      - "127.0.0.1:9001:9000"
+    volumes:
+      # .env vive só na VPS, nunca no git nem na imagem
+      - ./backend/.env:/var/www/html/.env
+      # Bind mounts (não volumes nomeados) para que o Nginx do host
+      # consiga servir /storage e o deploy fazer backup do SQLite
+      - ./backend/storage:/var/www/html/storage
+      - ./backend/database:/var/www/html/database
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -x php-fpm >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
