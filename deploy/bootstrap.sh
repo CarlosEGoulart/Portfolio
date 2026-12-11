@@ -136,7 +136,7 @@ rollback_vhost() {
     sudo -n nginx -t && sudo -n systemctl reload nginx || true
 }
 
-if ! sudo -n "$NGINX_HELPER" setup deploy/nginx/portfolio.conf "$DOMAIN"; then
+if ! sudo -n "$NGINX_HELPER" setup "$DEPLOY_PATH/deploy/nginx/portfolio.conf"; then
     rollback_vhost
     die "instalação do vhost falhou"
 fi

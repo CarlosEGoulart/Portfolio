@@ -9,16 +9,18 @@
 # Instalação (uma vez, manual — ver runbook):
 #   sudo install -m 755 deploy/nginx/portfolio-nginx.sh /usr/local/bin/portfolio-nginx
 #
-# Ações: setup <conf> [domínio] | rollback | test | reload
+# Ações: setup <conf> | rollback | test | reload
 set -euo pipefail
 
+DOMAIN="carlosgoulart.stream"
 AVAILABLE="/etc/nginx/sites-available"
-GOSKI_VHOST="${AVAILABLE}/carlosgoulart.stream"
+GOSKI_VHOST="${AVAILABLE}/${DOMAIN}"
 PORTFOLIO_VHOST="${AVAILABLE}/portfolio"
-DOMAIN_DEFAULT="carlosgoulart.stream"
+# Só aceitamos confs de origem deste diretório (o repositório clonado).
+DEPLOY_ROOT="/var/www/html/Portfolio"
 
 usage() {
-    echo "uso: portfolio-nginx setup <arquivo.conf> [domínio] | rollback | test | reload" >&2
+    echo "uso: portfolio-nginx setup <arquivo.conf> | rollback | test | reload" >&2
     exit 2
 }
 
@@ -27,10 +29,12 @@ usage() {
 case "${1:-}" in
     setup)
         SRC="${2:-}"
-        DOMAIN="${3:-$DOMAIN_DEFAULT}"
-        GOSKI_VHOST="${AVAILABLE}/${DOMAIN}"
-        PORTFOLIO_VHOST="${AVAILABLE}/portfolio"
         [ -n "$SRC" ] && [ -f "$SRC" ] || { echo "portfolio-nginx: conf de origem ausente: ${SRC:-<vazio>}" >&2; exit 1; }
+        # Defesa em profundidade: só confs vêm do repositório clonado.
+        case "$SRC" in
+            "$DEPLOY_ROOT"/deploy/nginx/*.conf) ;;
+            *) echo "portfolio-nginx: origem fora do repositório: $SRC" >&2; exit 1 ;;
+        esac
         [ -f "$GOSKI_VHOST" ] || { echo "portfolio-nginx: vhost do GOSKI ausente: $GOSKI_VHOST" >&2; exit 1; }
 
         if [ ! -f "$PORTFOLIO_VHOST" ]; then
