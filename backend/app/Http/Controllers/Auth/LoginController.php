@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
+use RuntimeException;
 
 class LoginController extends Controller
 {
@@ -21,10 +21,18 @@ class LoginController extends Controller
             'password' => 'required|string',
         ]);
 
-        $adminEmail = env('ADMIN_EMAIL', 'admin@carlosgoulart.stream');
-        $adminPassword = env('ADMIN_PASSWORD', 'password');
+        $adminEmail = config('admin.email');
+        $adminPassword = config('admin.password');
 
-        if ($validated['password'] !== $adminPassword || $validated['email'] !== $adminEmail) {
+        if (! is_string($adminEmail) || $adminEmail === ''
+            || ! is_string($adminPassword) || $adminPassword === '') {
+            throw new RuntimeException(
+                'Credenciais do administrador não configuradas (ADMIN_EMAIL/ADMIN_PASSWORD).'
+            );
+        }
+
+        if (! hash_equals($adminEmail, $validated['email'])
+            || ! hash_equals($adminPassword, $validated['password'])) {
             return back()->withErrors([
                 'email' => 'Credenciais inválidas.',
             ])->onlyInput('email');
