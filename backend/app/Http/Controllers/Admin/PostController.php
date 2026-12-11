@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
@@ -94,7 +94,7 @@ class PostController extends Controller
             $data['published_at'] = now();
         } elseif (isset($validated['published_at'])) {
             $data['published_at'] = $validated['published_at'];
-        } elseif (!$data['published']) {
+        } elseif (! $data['published']) {
             $data['published_at'] = null;
         }
 
@@ -118,10 +118,6 @@ class PostController extends Controller
 
     /**
      * Gera um slug único, adicionando sufixo numérico se já existir.
-     *
-     * @param  string  $title
-     * @param  \App\Models\Post|null  $exclude
-     * @return string
      */
     private function generateUniqueSlug(string $title, ?Post $exclude = null): string
     {
@@ -136,11 +132,11 @@ class PostController extends Controller
                 $query->where('id', '!=', $exclude->id);
             }
 
-            if (!$query->exists()) {
+            if (! $query->exists()) {
                 break;
             }
 
-            $slug = $base . '-' . ++$count;
+            $slug = $base.'-'.++$count;
         }
 
         return $slug;
