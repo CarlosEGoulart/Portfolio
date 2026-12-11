@@ -14,8 +14,10 @@ set -euo pipefail
 
 DOMAIN="carlosgoulart.stream"
 AVAILABLE="/etc/nginx/sites-available"
+ENABLED="/etc/nginx/sites-enabled"
 GOSKI_VHOST="${AVAILABLE}/${DOMAIN}"
 PORTFOLIO_VHOST="${AVAILABLE}/portfolio"
+PORTFOLIO_LINK="${ENABLED}/portfolio"
 # Só aceitamos confs de origem deste diretório (o repositório clonado).
 DEPLOY_ROOT="/var/www/html/Portfolio"
 
@@ -53,9 +55,14 @@ case "${1:-}" in
 
         install -m 644 "$SRC" "$PORTFOLIO_VHOST"
         echo "portfolio-nginx: vhost do Portfolio instalado -> $PORTFOLIO_VHOST"
+        # O nginx só carrega sites-enabled/*: sem este symlink o vhost
+        # fica instalado mas ignorado (a porta 8001 nunca escuta).
+        ln -sfn "$PORTFOLIO_VHOST" "$PORTFOLIO_LINK"
+        echo "portfolio-nginx: vhost ativado -> $PORTFOLIO_LINK"
         ;;
 
     rollback)
+        rm -f "$PORTFOLIO_LINK"
         rm -f "$PORTFOLIO_VHOST"
         LATEST="$(ls -1t "${GOSKI_VHOST}".bak.* 2>/dev/null | head -1 || true)"
         if [ -n "$LATEST" ]; then
