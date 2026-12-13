@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Github, Linkedin, Instagram } from 'lucide-react'
+import { Github, Linkedin } from 'lucide-react'
 import { Link } from '../../components/ui/Link'
 import { Button } from '../../components/ui/Button'
 
@@ -23,7 +23,7 @@ export function Hero() {
           transition={{ delay: 0.2, duration: 0.6 }}
           className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-blue-500/20 bg-blue-600/10 text-blue-400 text-xs font-medium uppercase tracking-wider"
         >
-          Desenvolvedor Backend &amp; Full Stack
+          Desenvolvedor Júnior · Backend e Full Stack
         </motion.div>
 
         <h1 className="text-5xl md:text-7xl font-bold text-text tracking-tight leading-tight">
@@ -31,14 +31,15 @@ export function Hero() {
         </h1>
 
         <p className="text-lg md:text-xl text-textSecondary max-w-2xl mx-auto leading-relaxed">
-          Estudante de Sistemas para Internet na UTFPR e desenvolvedor com foco
-          em backend. Crio sistemas escaláveis, APIs robustas e aplicações
-          modernas com TypeScript, PHP e Laravel.
+          Estagiário de Sistemas e Aplicações de TI na <strong>Millpar</strong> e estudante do
+          5º período de Tecnologia em Sistemas para Internet na UTFPR Guarapuava. Crio
+          sistemas escaláveis, APIs robustas e aplicações modernas com TypeScript, PHP e
+          Laravel.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <Link
-            to="/projects"
+            to="#projects"
             className="w-full sm:w-auto"
           >
             <Button variant="primary" size="lg">
@@ -71,14 +72,6 @@ export function Hero() {
             className="text-zinc-400 hover:text-blue-400 transition-colors"
           >
             <Linkedin size={28} />
-          </a>
-          <a
-            href="https://www.instagram.com/carlllos.png/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-zinc-400 hover:text-blue-400 transition-colors"
-          >
-            <Instagram size={28} />
           </a>
         </div>
       </motion.div>
