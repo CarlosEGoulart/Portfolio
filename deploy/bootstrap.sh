@@ -56,6 +56,31 @@ if [ -z "$EXISTING_KEY" ]; then
     EXISTING_KEY="APP_KEY=base64:$(openssl rand -base64 32 | tr -d '\n')"
 fi
 
+# Preserva a configuração de e-mail já ajustada na VPS (as credenciais
+# SMTP não ficam no repositório). Sem isso, cada bootstrap sobrescreveria
+# o .env e apagaria as credenciais.
+EXISTING_MAIL=""
+if [ -f "$ENV_FILE" ]; then
+    EXISTING_MAIL="$(grep -E '^(MAIL_MAILER|MAIL_SCHEME|MAIL_HOST|MAIL_PORT|MAIL_USERNAME|MAIL_PASSWORD|MAIL_FROM_ADDRESS|MAIL_FROM_NAME|MAIL_TO_ADDRESS)=' "$ENV_FILE" || true)"
+fi
+if [ -z "$EXISTING_MAIL" ]; then
+    # "failover" = tenta o SMTP e, se falhar, grava no log. O formulário
+    # nunca quebra e a mensagem não se perde enquanto o SMTP não está
+    # configurado.
+    EXISTING_MAIL="$(cat <<'MAIL'
+MAIL_MAILER=failover
+MAIL_SCHEME=null
+MAIL_HOST=127.0.0.1
+MAIL_PORT=2525
+MAIL_USERNAME=null
+MAIL_PASSWORD=null
+MAIL_FROM_ADDRESS="goulart193@gmail.com"
+MAIL_FROM_NAME="Carlos Goulart"
+MAIL_TO_ADDRESS="goulart193@gmail.com"
+MAIL
+)"
+fi
+
 cat > "$ENV_FILE" <<EOF
 APP_NAME="Portfolio"
 APP_ENV=production
@@ -83,10 +108,9 @@ FILESYSTEM_DISK=local
 QUEUE_CONNECTION=database
 CACHE_STORE=database
 
-MAIL_MAILER=log
+${EXISTING_MAIL}
 
 VITE_APP_NAME="Portfolio"
-
 FRONTEND_URL=https://${DOMAIN}
 
 ADMIN_EMAIL=${ADMIN_EMAIL}
