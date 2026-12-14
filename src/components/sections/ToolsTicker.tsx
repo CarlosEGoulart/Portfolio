@@ -13,12 +13,18 @@ import TailwindSvg from '../../assets/icons/tailwind.svg?raw'
 import GitSvg from '../../assets/icons/git.svg?raw'
 import DockerSvg from '../../assets/icons/docker.svg?raw'
 import TddSvg from '../../assets/icons/tdd.svg?raw'
-import OpenSpecSvg from '../../assets/icons/openspec.svg?raw'
 import OpencodeSvg from '../../assets/icons/opencode.svg?raw'
 import HuggingFaceSvg from '../../assets/icons/huggingface.svg?raw'
 import PlaywrightSvg from '../../assets/icons/playwright.svg?raw'
 
-const tools = [
+interface Tool {
+  name: string
+  color: string
+  /** Ídice oficial da ferramenta. Ausente = chip só com texto. */
+  svg?: string
+}
+
+const tools: Tool[] = [
   { name: 'PHP', color: '#777BB3', svg: PhpSvg },
   { name: 'Laravel', color: '#FF2D20', svg: LaravelSvg },
   { name: 'Node.js', color: '#339933', svg: NodeJsSvg },
@@ -31,15 +37,19 @@ const tools = [
   { name: 'Git', color: '#F05032', svg: GitSvg },
   { name: 'Docker', color: '#0DB9ED', svg: DockerSvg },
   { name: 'TDD', color: '#FF6B6B', svg: TddSvg },
-  { name: 'OpenSpec', color: '#4A90E2', svg: OpenSpecSvg },
+  // A OpenSpec só publica wordmark (640x80): a 20px ele vira um borrão
+  // ilegível e parecia o ícone de outra ferramenta. O chip fica só com texto.
+  { name: 'OpenSpec', color: '#4A90E2' },
   { name: 'Opencode', color: '#8B5CF6', svg: OpencodeSvg },
   { name: 'HuggingFace', color: '#FFD21E', svg: HuggingFaceSvg },
   { name: 'Playwright', color: '#201B2D', svg: PlaywrightSvg },
 ]
 
-function ToolSvg({ svgContent }: { svgContent: string }) {
+function ToolSvg({ svgContent, label }: { svgContent: string; label: string }) {
   return (
     <div
+      role="img"
+      aria-label={label}
       style={{
         width: '20px',
         height: '20px',
@@ -88,7 +98,7 @@ export function ToolsTicker() {
                   whileHover={{ scale: 1.05 }}
                   className="flex items-center gap-2 px-4 py-2 rounded-lg border border-zinc-800 bg-zinc-900/50 text-zinc-300 text-xs font-medium whitespace-nowrap transition-all duration-200 group-hover:border-blue-500/30 group-hover:text-blue-400"
                 >
-                  <ToolSvg svgContent={tool.svg} />
+                  {tool.svg && <ToolSvg svgContent={tool.svg} label={tool.name} />}
                   <span>{tool.name}</span>
                 </motion.div>
               ))}
@@ -98,7 +108,7 @@ export function ToolsTicker() {
                   whileHover={{ scale: 1.05 }}
                   className="flex items-center gap-2 px-4 py-2 rounded-lg border border-zinc-800 bg-zinc-900/50 text-zinc-300 text-xs font-medium whitespace-nowrap transition-all duration-200 group-hover:border-blue-500/30 group-hover:text-blue-400"
                 >
-                  <ToolSvg svgContent={tool.svg} />
+                  {tool.svg && <ToolSvg svgContent={tool.svg} label={tool.name} />}
                   <span>{tool.name}</span>
                 </motion.div>
               ))}
@@ -116,7 +126,7 @@ export function ToolsTicker() {
                   whileHover={{ scale: 1.05 }}
                   className="flex items-center gap-2 px-4 py-2 rounded-lg border border-zinc-800 bg-zinc-900/50 text-zinc-300 text-xs font-medium whitespace-nowrap transition-all duration-200 group-hover:border-blue-500/30 group-hover:text-blue-400"
                 >
-                  <ToolSvg svgContent={tool.svg} />
+                  {tool.svg && <ToolSvg svgContent={tool.svg} label={tool.name} />}
                   <span>{tool.name}</span>
                 </motion.div>
               ))}
@@ -126,7 +136,7 @@ export function ToolsTicker() {
                   whileHover={{ scale: 1.05 }}
                   className="flex items-center gap-2 px-4 py-2 rounded-lg border border-zinc-800 bg-zinc-900/50 text-zinc-300 text-xs font-medium whitespace-nowrap transition-all duration-200 group-hover:border-blue-500/30 group-hover:text-blue-400"
                 >
-                  <ToolSvg svgContent={tool.svg} />
+                  {tool.svg && <ToolSvg svgContent={tool.svg} label={tool.name} />}
                   <span>{tool.name}</span>
                 </motion.div>
               ))}

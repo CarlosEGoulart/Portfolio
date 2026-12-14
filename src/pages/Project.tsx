@@ -60,42 +60,23 @@ export function Project() {
                     <p className="text-textSecondary text-sm">{project.language}</p>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-4">
-                  <span className="w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-[10px] text-zinc-400 leading-none">
-                      ★
-                    </span>
-                  </span>
-                  <div>
-                    <p className="font-medium text-text">Estrelas no GitHub</p>
-                    <p className="text-textSecondary text-sm">{project.stars}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <span className="w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-[10px] text-zinc-400 leading-none">
-                      ⬤
-                    </span>
-                  </span>
-                  <div>
-                    <p className="font-medium text-text">Última Atualização</p>
-                    <p className="text-textSecondary text-sm">{project.updatedAt}</p>
-                  </div>
-                </div>
               </div>
 
-              <div className="flex gap-4 mt-10">
-                <a
-                  href={project.repository}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 px-5 py-3 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg transition-colors"
-                >
-                  <Github size={20} />
-                  Ver no GitHub
-                </a>
+              <div className="flex flex-wrap gap-4 mt-10">
+                {(project.repositories ?? [
+                  { label: 'Ver no GitHub', url: project.repository },
+                ]).map((repo) => (
+                  <a
+                    key={repo.url}
+                    href={repo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 px-5 py-3 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg transition-colors"
+                  >
+                    <Github size={20} />
+                    {repo.label}
+                  </a>
+                ))}
                 {project.homepage && (
                   <a
                     href={project.homepage}

@@ -1,3 +1,8 @@
+export interface ProjectLink {
+  label: string
+  url: string
+}
+
 export interface Project {
   id: string
   title: string
@@ -6,6 +11,8 @@ export interface Project {
   stack: string[]
   language: string
   repository: string
+  /** Repositórios adicionais (ex.: web + mobile do mesmo projeto). */
+  repositories?: ProjectLink[]
   homepage?: string
   featured: boolean
   stars: number
@@ -16,33 +23,37 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    id: 'goski-laravel',
-    title: 'GOSKI-Laravel',
+    id: 'goski',
+    title: 'GOSKI',
     description:
-      'Backend da plataforma GOSKI — galeria e gerenciamento de colecionáveis digitais construído com Laravel e PHP.',
+      'Rede social em produção (web em Laravel e mobile em React Native) com moderação e recomendação de conteúdo via Google Cloud Vision: a cada post enviado, um webhook chama a API do Google, que retorna tags para recomendação e um ranking de probabilidade de conteúdo indevido — probabilidade alta é negada automaticamente, baixa é aprovada e a faixa intermediária vai para decisão do administrador em um dashboard.',
     longDescription:
-      'API RESTful robusta para gerenciamento de colecionáveis, autenticação de usuários, upload de mídia e integração com frontend mobile. Desenvolvido com foco em performance, segurança e escalabilidade.',
-    stack: ['PHP', 'Laravel', 'MySQL', 'REST API', 'Docker'],
-    language: 'PHP',
+      'O GOSKI é uma rede social em produção, dividida em uma API e painel administrativo em Laravel e um aplicativo mobile em React Native. A cada post enviado, um webhook consome a API do Google Cloud Vision, que devolve tags para o sistema de recomendação e um ranking de probabilidade de conteúdo indevido: posts com probabilidade alta são negados automaticamente, posts com probabilidade baixa são aprovados e a faixa intermediária vai para decisão do administrador no dashboard. O projeto roda em produção com Docker, banco de dados, autenticação e moderação.',
+    stack: [
+      'Laravel',
+      'React Native',
+      'TypeScript',
+      'PHP',
+      'MySQL',
+      'REST API',
+      'Expo',
+      'Axios',
+      'AsyncStorage',
+      'Docker',
+    ],
+    language: 'PHP & TypeScript',
     repository: 'https://github.com/GOSKI-Gallery/GOSKI-Laravel',
-    homepage: undefined,
-    featured: true,
-    stars: 1,
-    forks: 0,
-    updatedAt: '2026-10-23',
-    caseStudy: true,
-  },
-  {
-    id: 'goski-mobile',
-    title: 'GOSKI-Mobile',
-    description:
-      'Aplicativo mobile da plataforma GOSKI, desenvolvido com TypeScript e React Native/Expo.',
-    longDescription:
-      'App mobile para navegação e gerenciamento de colecionáveis digitais. Interface responsiva, autenticação, sincronização com a API Laravel e experiência fluida em iOS e Android.',
-    stack: ['TypeScript', 'React Native', 'Expo', 'Axios', 'AsyncStorage'],
-    language: 'TypeScript',
-    repository: 'https://github.com/GOSKI-Gallery/GOSKI-Mobile',
-    homepage: undefined,
+    repositories: [
+      {
+        label: 'Web',
+        url: 'https://github.com/GOSKI-Gallery/GOSKI-Laravel',
+      },
+      {
+        label: 'Mobile',
+        url: 'https://github.com/GOSKI-Gallery/GOSKI-Mobile',
+      },
+    ],
+    homepage: 'https://goski.carlosgoulart.stream',
     featured: true,
     stars: 1,
     forks: 0,
@@ -102,4 +113,3 @@ export const projects: Project[] = [
 ]
 
 export const featuredProjects = projects.filter((p) => p.featured)
-export const secondaryProjects = projects.filter((p) => !p.featured)

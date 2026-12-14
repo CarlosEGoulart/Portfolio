@@ -25,6 +25,7 @@ export function About() {
               <p className="text-textSecondary leading-relaxed">
                 Estudante de Sistemas para Internet na <strong> UTFPR</strong> e estagiário na
                 <strong> Millpar</strong>, com grande interesse em desenvolvimento Backend.
+                Meu inglês é intermediário-avançado (B2).
               </p>
               <p className="text-textSecondary leading-relaxed">
                 Atualmente focado em construção de projetos utilizando <strong> Laravel</strong>,
