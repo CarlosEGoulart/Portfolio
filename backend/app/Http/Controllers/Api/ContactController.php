@@ -18,6 +18,7 @@ class ContactController extends Controller
     public function __invoke(ContactMessageRequest $request): JsonResponse
     {
         $data = $request->validated();
+        $destination = config('portfolio.contact.to');
 
         // Honeypot preenchido = bot: responde como se tivesse dado certo,
         // mas não envia nada (e não revela que foi bloqueado).
@@ -27,8 +28,16 @@ class ContactController extends Controller
             ], 202);
         }
 
+        if (blank($destination)) {
+            Log::error('Formulário de contato sem destinatário: defina MAIL_TO_ADDRESS no .env.');
+
+            return response()->json([
+                'message' => 'Não foi possível enviar a mensagem agora. Tente novamente mais tarde ou fale comigo por e-mail.',
+            ], 503);
+        }
+
         try {
-            Mail::to(config('portfolio.contact.to'))->send(
+            Mail::to($destination)->send(
                 new ContactMessage(
                     senderName: $data['name'],
                     senderEmail: $data['email'],
